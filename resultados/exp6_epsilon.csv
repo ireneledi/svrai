@@ -1,0 +1,6 @@
+calendario,eps_min,frac_decay,coop_media,coop_std,n_coop,n_traic,n_mixto,ronda_eps_min,inicio_coop_mediana,n_inicio_tras_min,n_coop_inicio,coop_vs_tft_media,coop_vs_tft_std
+"eps_min=0.01, decay=0.80 (base)",0.01,0.8,0.3002,0.4224,5,12,3,40000,46000,5,5,0.9996,0.0005
+"eps_min=0.05, decay=0.80",0.05,0.8,0.4001,0.4566,7,10,3,40000,45000,4,4,0.9996,0.0005
+"eps_min=0.10, decay=0.80",0.1,0.8,0.0879,0.1633,0,15,5,40000,,0,0,0.9996,0.0005
+"eps_min=0.01, decay=0.40",0.01,0.4,0.6039,0.4411,10,6,4,20000,32000,9,9,0.9996,0.0005
+"eps_min=0.01, decay=0.95",0.01,0.95,0.3002,0.4071,4,12,4,47500,48000,2,2,0.9996,0.0005

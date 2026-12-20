@@ -1,0 +1,13 @@
+oponente,memoria,gamma,coop_media,coop_std
+Q,none,0.95,0.05,0.2179
+Q,opp,0.95,0.0754,0.2381
+Q,joint,0.95,0.3002,0.4224
+TFT,none,0.95,0.2,0.4
+TFT,opp,0.95,0.65,0.4764
+TFT,joint,0.95,0.9996,0.0005
+AllD,none,0.95,0.0,0.0
+AllD,opp,0.95,0.0004,0.0005
+AllD,joint,0.95,0.0004,0.0005
+AllC,none,0.95,0.0,0.0
+AllC,opp,0.95,0.0006,0.0005
+AllC,joint,0.95,0.0006,0.0005
