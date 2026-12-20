@@ -109,10 +109,8 @@ class AgenteQ:
         return C if q[C] > q[D] else D
 
     def actuar(self, mi_ultima, su_ultima, eps):
-        # OJO: el estado "inicio" solo se visita en la primera ronda de cada partida, es decir,
-        # una vez en todo el entrenamiento. Su Q es casi ruido y decide la jugada de apertura
-        # de la evaluación (afecta como mucho a la primera ronda, o a la secuencia entera si la
-        # política aprendida depende de cómo se abre, p. ej. Grim contra Grim).
+        # El estado inicial solo se visita una vez, así que su valor Q no converge 
+        # y solo condiciona la apertura
         s = codificar_estado(self.modo, mi_ultima, su_ultima)
         if self.rng.random() < eps:             # explorar
             a = self.rng.choice((C, D))
@@ -165,8 +163,8 @@ class Config:
     frac_decay: float = 0.8      # fracción del entrenamiento en que epsilon decrece
     pasos_train: int = 50_000    # rondas de entrenamiento (partida continua)
     rondas_eval: int = 1_000     # rondas de evaluación greedy
-    n_semillas: int = 20         # repeticiones independientes por configuración
-    gamma_ref: float = 0.95      # gamma "de referencia" para los experimentos 2 y 3
+    n_semillas: int = 20         # número de semillas
+    gamma_ref: float = 0.95      # gamma de referencia para los experimentos 2, 3, 4, 5 y 6
 
 
 def epsilon_en(t, cfg):
@@ -270,7 +268,7 @@ def clasificar(agente):
 # =============================
 def resumen(tasas):
     m = st.mean(tasas)
-    sd = st.pstdev(tasas)      # desviación típica poblacional (ddof=0) entre semillas
+    sd = st.pstdev(tasas)
     return m, sd
 
 
@@ -349,8 +347,7 @@ def exp2_oponentes(cfg, out):
 
 
 def exp3_umbral_vs_tft(cfg, out, plt):
-    """Q-learning (memoria 'joint') contra TFT fijo vs. solución exacta del MDP.
-    Aquí el entorno SÍ es estacionario, así que Q-learning debería converger."""
+    """Q-learning (memoria 'joint') contra TFT fijo vs. solución exacta del MDP."""
     filas, filas_csv, medias, optimos = [], [], [], []
     for g in GAMMAS_UMBRAL:
         m, sd = resumen(repetir("joint", g, "TFT", cfg))
@@ -402,7 +399,7 @@ def exp4_politicas(cfg, out):
         print("=" * 78)
         for nombre, n in cuenta.most_common():
             print(f"  {nombre:<18} {n:>3}/{cfg.n_semillas}")
-        # reparto de resultados por semilla (muestra si hay dos 'regímenes')
+        # reparto de resultados por semilla
         coop = sum(t > 0.9 for t in tasas)
         defe = sum(t < 0.1 for t in tasas)
         print(f"  Resultado por semilla: coopera (>0.9) = {coop}, traiciona (<0.1) = {defe}, "
@@ -461,14 +458,10 @@ CONFIGS_EPS = [
 
 
 def exp6_barrido_epsilon(cfg, out, plt):
-    """H6: sensibilidad al calendario de exploración (Q vs Q, memoria 'joint', gamma de referencia).
+    """Sensibilidad al calendario de exploración (Q vs Q, memoria 'joint', gamma de referencia).
 
-    Para cada calendario mide (a) la tasa de cooperación en evaluación y cuántas semillas cooperan
-    (> 0.9), traicionan (< 0.1) o quedan en un punto intermedio, y (b) en qué ronda del entrenamiento
-    se instala el régimen cooperativo, comparada con la ronda en que epsilon llega a su mínimo.
-    Usa las mismas semillas que experimento(), así que la configuración base reproduce el Exp. 1/2.
-    'Inicio del régimen cooperativo' = primera ventana a partir de la cual la cooperación durante el
-    entrenamiento (exploración incluida) ya no baja de 0.5.
+    Mide la tasa de cooperación final y en qué ronda se estabiliza por encima de 0.5
+    durante el entrenamiento. Reutiliza las semillas de experimento().
     """
     g = cfg.gamma_ref
     ventana = max(1, cfg.pasos_train // 25)
@@ -496,7 +489,7 @@ def exp6_barrido_epsilon(cfg, out, plt):
             filas_sem.append((etiqueta, semilla, round(tasa, 4), "" if inicio is None else inicio))
         todas_curvas[etiqueta] = (curvas, ronda_min)
         m, sd = resumen(tasas)
-        m_tft, sd_tft = resumen(repetir("joint", g, "TFT", c))   # contraste: oponente fijo, mismo calendario
+        m_tft, sd_tft = resumen(repetir("joint", g, "TFT", c))   # oponente fijo, mismo calendario
         n_coop = sum(t > 0.9 for t in tasas)
         n_def = sum(t < 0.1 for t in tasas)
         n_mix = len(tasas) - n_coop - n_def
