@@ -164,7 +164,7 @@ class Config:
     pasos_train: int = 50_000    # rondas de entrenamiento (partida continua)
     rondas_eval: int = 1_000     # rondas de evaluación greedy
     n_semillas: int = 20         # número de semillas
-    gamma_ref: float = 0.95      # gamma de referencia para los experimentos 2, 3, 4, 5 y 6
+    gamma_ref: float = 0.95      # gamma de referencia para los experimentos 2, 4, 5 y 6
 
 
 def epsilon_en(t, cfg):
